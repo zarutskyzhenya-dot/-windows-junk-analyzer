@@ -26,7 +26,7 @@ if not defined PY (
     exit /b 1
 )
 
-"%PY%" -m pip install psutil send2trash -q --no-warn-script-location
+"%PY%" -m pip install psutil send2trash -q --no-warn-script-location --disable-pip-version-check 2>nul
 "%PY%" main.py %*
 pause
 endlocal
