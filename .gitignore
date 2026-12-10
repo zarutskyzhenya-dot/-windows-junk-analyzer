@@ -11,6 +11,9 @@ dist/
 build/
 *.spec
 
+# Portable Python (auto-downloaded on first run)
+python/
+
 # OS
 Thumbs.db
 .DS_Store
