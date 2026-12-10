@@ -3,8 +3,8 @@ chcp 65001 >nul
 cd /d "%~dp0"
 setlocal
 
-:: --- Python check ---
-where python >nul 2>&1
+:: --- Python check (Store alias returns errorlevel 9009 on -c) ---
+python -c "exit(0)" >nul 2>&1
 if %errorlevel% neq 0 goto :install_python
 goto :run
 
