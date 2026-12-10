@@ -1,31 +1,31 @@
 @echo off
 chcp 65001 >nul
 cd /d "%~dp0"
-setlocal
+setlocal enabledelayedexpansion
 
-:: 1. portable python
-if exist "%~dp0python\python.exe" (
-    set "PY=%~dp0python\python.exe"
-    goto :run
+set "PY="
+
+if exist "%~dp0python\python.exe" set "PY=%~dp0python\python.exe"
+
+if not defined PY (
+    for /f "delims=" %%P in ('where python 2^>nul') do (
+        echo %%P | findstr /i "WindowsApps" >nul || if not defined PY set "PY=%%P"
+    )
 )
 
-:: 2. python in PATH (skip Store alias)
-for /f "delims=" %%P in ('where python 2^>nul') do (
-    echo "%%P" | findstr /i "WindowsApps" >/dev/null || (set "PY=%%P" & goto :run)
+if not defined PY (
+    for /d %%D in ("%LOCALAPPDATA%\Programs\Python\Python3*") do (
+        if exist "%%D\python.exe" if not defined PY set "PY=%%D\python.exe"
+    )
 )
 
-:: 3. python installed but not in PATH
-for /d %%D in ("%LOCALAPPDATA%\Programs\Python\Python3*") do (
-    if exist "%%D\python.exe" (set "PY=%%D\python.exe" & goto :run)
+if not defined PY (
+    echo Python not found.
+    echo Please run install_python.bat first.
+    pause
+    exit /b 1
 )
 
-:: 4. nothing found
-echo Python not found.
-echo Please run install_python.bat first.
-pause
-exit /b 1
-
-:run
 "%PY%" main.py %*
 pause
 endlocal
