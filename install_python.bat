@@ -9,16 +9,25 @@ set "PYTHON_EXE=%~dp0python\python.exe"
 if exist "%PYTHON_EXE%" goto :check_deps
 
 echo Downloading Python...
-powershell -NoProfile -Command "Invoke-WebRequest 'https://www.python.org/ftp/python/3.13.1/python-3.13.1-embed-amd64.zip' -OutFile '%TEMP%\py-embed.zip'"
-if %errorlevel% neq 0 ( echo Download failed. & pause & exit /b 1 )
+certutil -urlcache -split -f "https://www.python.org/ftp/python/3.13.1/python-3.13.1-embed-amd64.zip" "%TEMP%\py-embed.zip" >nul
+if %errorlevel% neq 0 ( echo Download failed. Check internet connection. & pause & exit /b 1 )
 
-powershell -NoProfile -Command "Expand-Archive '%TEMP%\py-embed.zip' '%PYTHON_DIR%' -Force; Remove-Item '%TEMP%\py-embed.zip'"
+echo Extracting...
+mkdir "%PYTHON_DIR%" >/dev/null 2>&1
+tar -xf "%TEMP%\py-embed.zip" -C "%PYTHON_DIR%"
+if %errorlevel% neq 0 ( echo Extraction failed. & pause & exit /b 1 )
+del "%TEMP%\py-embed.zip" >/dev/null 2>&1
 
+echo Enabling pip support...
 for %%F in ("%PYTHON_DIR%\python*._pth") do (
-    powershell -NoProfile -Command "(Get-Content '%%~F') -replace '#import site','import site' | Set-Content '%%~F'"
+    findstr /v "^#import site" "%%~F" > "%TEMP%\pth_tmp.txt"
+    echo import site>> "%TEMP%\pth_tmp.txt"
+    move /y "%TEMP%\pth_tmp.txt" "%%~F" >nul
 )
 
-powershell -NoProfile -Command "Invoke-WebRequest 'https://bootstrap.pypa.io/get-pip.py' -OutFile '%TEMP%\get-pip.py'"
+echo Downloading pip...
+certutil -urlcache -split -f "https://bootstrap.pypa.io/get-pip.py" "%TEMP%\get-pip.py" >nul
+if %errorlevel% neq 0 ( echo pip download failed. & pause & exit /b 1 )
 "%PYTHON_EXE%" "%TEMP%\get-pip.py" -q --no-warn-script-location
 del "%TEMP%\get-pip.py" >/dev/null 2>&1
 
